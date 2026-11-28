@@ -134,6 +134,12 @@ main.wrap { padding-block: 14px calc(84px + env(safe-area-inset-bottom, 0px)); d
 .qty output { font: 600 30px/1 var(--mono); text-align: center }
 input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 32px }
 input[type="number"] { width: 100%; min-height: 48px; font: 600 20px/1 var(--mono); padding: 0 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px }
+.art { display: block; width: 100%; aspect-ratio: 320 / 172; border-radius: 2px }
+.art text { font-family: var(--display); font-weight: 800 }
+.flash.a { animation: flash 1s steps(2, jump-none) infinite }
+.flash.b { animation: flash 1s steps(2, jump-none) infinite reverse }
+@keyframes flash { from { opacity: 1 } to { opacity: .25 } }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none !important } }
 .stack { display: flex; flex-direction: column; gap: 8px }
 .big { font: 600 28px/1 var(--mono) }
 .pulse { animation: pulse 1.6s ease-out infinite; transform-origin: center; transform-box: fill-box }
@@ -548,6 +554,58 @@ function ledgerView() {
       <div class="pair"><button class="btn" data-act="help">How to play</button><button class="btn danger" data-act="restart-ask">New run</button></div></section>`;
 }
 
+/* ---------- Encounter art: noir poster busts drawn on their own night-scene ground ---------- */
+function encArt(kind) {
+  const ink = '#070C15', body = '#0E1726', gold = '#F0B13C';
+  const shoulders = `<path d="M62 172Q64 124 114 113L142 106H178L206 113Q256 124 258 172Z" fill="${body}"/>`;
+  const head = `<rect x="145" y="86" width="30" height="26" fill="${ink}"/><path d="M132 50Q131 98 160 103Q189 98 188 50Z" fill="#1A2740"/>`;
+  const shades = `<path d="M136 62H158V70Q158 76 152 76H142Q136 76 136 70ZM162 62H184V70Q184 76 178 76H168Q162 76 162 70Z" fill="${ink}"/><path d="M134 62H186" stroke="${ink}" stroke-width="3"/>`;
+  const mouth = `<path d="M150 89H170" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/>`;
+  const cap = `<path d="M118 50Q118 20 160 15Q202 20 202 50Z" fill="${body}"/><path d="M122 42H198V52H122Z" fill="${ink}"/><path d="M114 52Q160 68 206 52Q160 58 114 52Z" fill="${ink}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>`;
+  let bg, fig, label;
+  if (kind === 'police') {
+    label = 'A police officer in mirrored shades, lit red and blue by patrol lights';
+    bg = `<rect width="320" height="172" fill="#0A1020"/>
+      <g class="flash a"><path d="M0 0H150L60 172H0Z" fill="#E0352B" opacity=".55"/><circle cx="34" cy="30" r="46" fill="#FF5A4F" opacity=".5"/></g>
+      <g class="flash b"><path d="M320 0H170L260 172H320Z" fill="#2B5BE0" opacity=".55"/><circle cx="286" cy="30" r="46" fill="#5B8CFF" opacity=".5"/></g>`;
+    fig = shoulders + head + cap + shades + mouth +
+      `<path d="M62 172Q64 124 114 113L142 106" fill="none" stroke="#FF5A4F" stroke-width="3"/><path d="M258 172Q256 124 206 113L178 106" fill="none" stroke="#5B8CFF" stroke-width="3"/>
+      <path d="M132 52Q131 92 148 100" fill="none" stroke="#FF5A4F" stroke-width="3"/><path d="M188 52Q189 92 172 100" fill="none" stroke="#5B8CFF" stroke-width="3"/>
+      <path d="M139 65L155 65L141 73Z" fill="#FF5A4F"/><path d="M165 65L181 65L167 73Z" fill="#5B8CFF"/>
+      <path d="M160 24L164 32L173 33L166 39L168 48L160 43L152 48L154 39L147 33L156 32Z" fill="${gold}"/>
+      <path d="M196 128l5 9 10 1-7 7 2 10-10-5-10 5 2-10-7-7 10-1z" fill="${gold}"/>
+      <rect x="112" y="122" width="16" height="26" rx="3" fill="${ink}"/><path d="M120 122V110" stroke="${ink}" stroke-width="3"/>`;
+  } else if (kind === 'raid') {
+    label = 'An Interpol agent in a hat and raised collar, standing in front of a red globe';
+    bg = `<rect width="320" height="172" fill="#16080A"/><circle cx="160" cy="84" r="78" fill="#3A0D10"/>
+      <g fill="none" stroke="#E0352B" stroke-width="1.5" opacity=".8"><circle cx="160" cy="84" r="78"/><ellipse cx="160" cy="84" rx="40" ry="78"/><path d="M160 6V162M82 84H238M92 46Q160 66 228 46M92 122Q160 102 228 122"/></g>
+      <g class="flash a"><path d="M0 0L130 0L40 172H0Z" fill="#FF5A4F" opacity=".22"/></g>`;
+    fig = `<path d="M50 172Q54 122 112 112L142 104H178L208 112Q266 122 270 172Z" fill="${ink}"/>
+      <path d="M142 104L118 92L112 140L160 118L208 140L202 92L178 104L160 118Z" fill="${body}" stroke="${ink}" stroke-width="2"/>` + head +
+      `<path d="M132 50H188V72Q160 62 132 72Z" fill="${ink}"/>
+      <path d="M128 48Q128 16 146 14Q160 22 174 14Q192 16 192 48Z" fill="${body}"/><path d="M128 40H192V49H128Z" fill="#E0352B"/>
+      <path d="M96 50Q160 34 224 50Q160 62 96 50Z" fill="${ink}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M141 74L155 76M165 76L179 74" stroke="#FF8A80" stroke-width="2.5" stroke-linecap="round"/>` + mouth +
+      `<g transform="rotate(-8 262 40)"><rect x="216" y="26" width="92" height="28" fill="none" stroke="#FF5A4F" stroke-width="2.5"/><text x="262" y="45" text-anchor="middle" font-size="13" fill="#FF5A4F" letter-spacing="1">RED NOTICE</text></g>`;
+  } else {
+    label = 'A customs officer in a peaked cap holding up a gloved hand';
+    bg = `<rect width="320" height="172" fill="#0A1626"/><rect width="320" height="26" fill="#12305A"/>
+      <text x="160" y="18" text-anchor="middle" font-size="12" fill="#CFE0FF" letter-spacing="3">CUSTOMS · DOUANE · ADUANA</text>
+      <g stroke="#1D3B66" stroke-width="2"><path d="M40 26V172M88 26V172M232 26V172M280 26V172"/></g>
+      <path class="flash a" d="M0 96H320" stroke="#3FD0C0" stroke-width="2" opacity=".7"/><path d="M96 26L60 172H260L224 26Z" fill="#12305A" opacity=".5"/>`;
+    fig = shoulders + head + cap + shades + mouth +
+      `<path d="M62 172Q64 124 114 113L142 106M258 172Q256 124 206 113L178 106" fill="none" stroke="#3FD0C0" stroke-width="2.5"/>
+      <path d="M152 22H168V32Q168 38 160 41Q152 38 152 32Z" fill="${gold}"/>
+      <path d="M86 126L112 118L116 128L90 137ZM234 126L208 118L204 128L230 137Z" fill="${ink}"/><path d="M93 127L109 122M211 122L227 127" stroke="${gold}" stroke-width="2.5"/>
+      <path d="M150 112L160 124L170 112L166 150H154Z" fill="${ink}"/>
+      <g fill="#E9EEF4" stroke="${ink}" stroke-width="2"><rect x="246" y="52" width="9" height="34" rx="4.5"/><rect x="256" y="46" width="9" height="40" rx="4.5"/><rect x="266" y="48" width="9" height="38" rx="4.5"/><rect x="276" y="56" width="9" height="30" rx="4.5"/>
+        <path d="M244 80H287V104Q287 116 275 116H258Q248 116 244 106L232 86Q230 80 236 79Q241 79 244 86Z"/></g>
+      <path d="M252 116H282V172H252Z" fill="${body}"/>
+      <g transform="rotate(-14 52 62)" fill="none" stroke="#FF5A4F" stroke-width="2"><circle cx="52" cy="62" r="26"/><circle cx="52" cy="62" r="20"/><text x="52" y="66" text-anchor="middle" font-size="9" fill="#FF5A4F" stroke="none" letter-spacing="1">HALT</text></g>`;
+  }
+  return `<svg class="art" viewBox="0 0 320 172" role="img" aria-label="${label}" preserveAspectRatio="xMidYMid slice">${bg}${fig}</svg>`;
+}
+
 /* ---------- Sheets ---------- */
 function openSheet(html, opts = {}) {
   ui.sheet = Object.assign(ui.sheet && ui.sheet.keep ? ui.sheet : {}, { locked: !!opts.locked });
@@ -601,7 +659,7 @@ function showDest(id) {
 function showEncounter() {
   const e = S.enc; if (!e) return;
   const c = units(), cut = Math.round(e.cut * 100);
-  openSheet(`<span class="label">${e.kind === 'raid' ? 'Red Notice' : e.kind === 'police' ? 'Local police' : 'Border control'}</span><h2>${esc(e.title)}</h2>
+  openSheet(encArt(e.kind) + `<span class="label">${e.kind === 'raid' ? 'Red Notice' : e.kind === 'police' ? 'Local police' : 'Border control'}</span><h2>${esc(e.title)}</h2>
     <p>${esc(e.text)}</p><p class="muted">You are carrying ${c} units and ${fmt(S.cash)} in cash.</p>
     <div class="stack">
       <button class="btn block" data-act="enc" data-id="bribe" ${S.cash >= e.bribe ? '' : 'disabled'}><span>Bribe · ${fmt(e.bribe)}</span><small>${S.cash >= e.bribe ? 'Works 9 times in 10.' : 'You do not have the cash.'}</small></button>
